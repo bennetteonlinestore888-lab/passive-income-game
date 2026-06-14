@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Passive Income Game - Build Your Empire</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      overflow-y: auto;
+      max-height: 90vh;
+    }
+
+    .title {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #333;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #888;
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: #f5f5f5;
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: #333;
+    }
+
+    .stat-value.gem {
+      color: #667eea;
+    }
+
+    .stat-value.prestige {
+      color: #f59e0b;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 8px;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #5568d3;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 2px solid #667eea;
+      color: #667eea;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #f0f4ff;
+    }
+
+    .btn-success {
+      background: #10b981;
+      color: white;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #059669;
+    }
+
+    .btn-warning {
+      background: #f59e0b;
+      color: white;
+    }
+
+    .btn-warning:hover:not(:disabled) {
+      background: #d97706;
+    }
+
+    .section {
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: #333;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+
+    .building {
+      background: #f9f9f9;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      border: 1px solid #e0e0e0;
+    }
+
+    .building-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .building-name {
+      font-weight: 600;
+      color: #333;
+    }
+
+    .building-info {
+      font-size: 12px;
+      color: #888;
+      margin-top: 4px;
+    }
+
+    .building-btn {
+      width: auto;
+      padding: 6px 12px;
+      font-size: 12px;
+      margin: 0;
+      margin-bottom: 0;
+    }
+
+    .building-upgrade {
+      width: 100%;
+      padding: 8px;
+      font-size: 12px;
+      margin-top: 6px;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      color: #78350f;
+    }
+
+    .building-upgrade:hover:not(:disabled) {
+      background: #fde68a;
+    }
+
+    .info-box {
+      background: #f0f4ff;
+      border-left: 4px solid #667eea;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #333;
+      line-height: 1.5;
+    }
+
+    .multiplier-display {
+      text-align: center;
+      font-size: 16px;
+      color: #667eea;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .prestige-info {
+      font-size: 11px;
+      color: #888;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 16px;
+      }
+
+      .title {
+        font-size: 24px;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 class="title">💰 Passive Income</h1>
+    <p class="subtitle">Build your empire & earn wealth</p>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Cash</div>
+        <div class="stat-value" id="money">$0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Income/sec</div>
+        <div class="stat-value" id="income">+$0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Gems</div>
+        <div class="stat-value gem" id="gems">✦ 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Prestige</div>
+        <div class="stat-value prestige" id="prestige">Novice Lv0</div>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="clickBtn" onclick="clickMoney()">💰 Click (+$1)</button>
+    <button class="btn-secondary" id="adBtn" onclick="watchAd()">📺 Watch Ad (+$50 & Gem)</button>
+
+    <div class="section">
+      <div class="section-title">Global Multiplier</div>
+      <div class="multiplier-display" id="multiplierDisplay">Current: 1x</div>
+      <button class="btn-success" id="multiplierBtn" onclick="buyMultiplier()">⚡ Upgrade Multiplier</button>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Buildings</div>
+      <div id="buildingsContainer"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Prestige</div>
+      <button class="btn-warning" id="prestigeBtn" onclick="prestigeReset()">🚀 Prestige Reset</button>
+      <div class="prestige-info" id="prestigeInfo">Requires $100K</div>
+    </div>
+
+    <div class="info-box">
+      <strong>💡 How to Play:</strong> Click or earn passively. Buy buildings for income. Upgrade with gems. Buy multipliers. Prestige to reset & earn permanent gems. Progress saves automatically!
+    </div>
+  </div>
+
+  <script>
+    // Game State
+    let gameState = {
+      money: 0,
+      gems: 0,
+      perSecond: 0,
+      prestigeLevel: 0,
+      multiplier: 1,
+      lastSaveTime: Date.now(),
+      buildings: {
+        worker: { count: 0, cost: 10, income: 0.1, name: 'Worker', level: 0 },
+        shop: { count: 0, cost: 100, income: 1, name: 'Shop', level: 0 },
+        factory: { count: 0, cost: 1000, income: 10, name: 'Factory', level: 0 },
+        office: { count: 0, cost: 10000, income: 100, name: 'Office', level: 0 },
+        corporation: { count: 0, cost: 100000, income: 1000, name: 'Corporation', level: 0 },
+        empire: { count: 0, cost: 1000000, income: 10000, name: 'Empire', level: 0 }
+      }
+    };
+
+    // Format numbers
+    function formatNum(num) {
+      if (num >= 1e12) return (num / 1e12).toFixed(2) + 'T';
+      if (num >= 1e9) return (num / 1e9).toFixed(2) + 'B';
+      if (num >= 1e6) return (num / 1e6).toFixed(2) + 'M';
+      if (num >= 1e3) return (num / 1e3).toFixed(2) + 'K';
+      return Math.floor(num).toString();
+    }
+
+    // Calculate total income
+    function calculateTotalIncome() {
+      let total = 0;
+      for (let key in gameState.buildings) {
+        const b = gameState.buildings[key];
+        const baseIncome = b.count * b.income;
+        const upgradeBonus = 1 + (b.level * 0.2);
+        total += baseIncome * upgradeBonus;
+      }
+      return total * gameState.multiplier * (1 + gameState.prestigeLevel * 0.5);
+    }
+
+    // Update display
+    function updateDisplay() {
+      document.getElementById('money').textContent = '$' + formatNum(gameState.money);
+      document.getElementById('income').textContent = '+$' + formatNum(gameState.perSecond);
+      document.getElementById('gems').textContent = '✦ ' + gameState.gems;
+      
+      const titles = ['Novice', 'Entrepreneur', 'Tycoon', 'Magnate', 'Baron', 'Emperor', 'God'];
+      const title = titles[Math.min(gameState.prestigeLevel, titles.length - 1)];
+      document.getElementById('prestige').textContent = title + ' Lv' + gameState.prestigeLevel;
+
+      // Update multiplier
+      const nextMultiplierCost = Math.floor(100 * Math.pow(1.5, gameState.multiplier - 1));
+      document.getElementById('multiplierDisplay').textContent = 'Current: ' + gameState.multiplier + 'x | Cost: ' + nextMultiplierCost + ' Gems';
+      document.getElementById('multiplierBtn').disabled = gameState.gems < nextMultiplierCost;
+
+      // Update prestige
+      const prestigeThreshold = 100000 * Math.pow(10, gameState.prestigeLevel);
+      const gemsEarned = Math.floor(Math.sqrt(gameState.money / 10000)) + (gameState.prestigeLevel * 5);
+      document.getElementById('prestigeInfo').textContent = 'Requires $' + formatNum(prestigeThreshold) + ' | Earn +' + gemsEarned + ' Gems';
+      document.getElementById('prestigeBtn').disabled = gameState.money < prestigeThreshold;
+
+      // Update click button
+      document.getElementById('clickBtn').textContent = '💰 Click (+$' + formatNum(1 * gameState.multiplier) + ')';
+      document.getElementById('adBtn').textContent = '📺 Watch Ad (+$' + formatNum(50 * gameState.multiplier) + ' & Gem)';
+
+      // Update buildings
+      const container = document.getElementById('buildingsContainer');
+      container.innerHTML = '';
+      for (let key in gameState.buildings) {
+        const b = gameState.buildings[key];
+        const actualIncome = b.count * b.income * (1 + b.level * 0.2);
+        const canBuy = gameState.money >= b.cost;
+        const upgradeCost = b.count * 50 * (b.level + 1);
+        const canUpgrade = gameState.gems >= upgradeCost && b.count > 0;
+
+        const div = document.createElement('div');
+        div.className = 'building';
+        div.innerHTML = `
+          <div class="building-header">
+            <div>
+              <div class="building-name">${b.name}</div>
+              <div class="building-info">Owned: <strong>${b.count}</strong> | Income: <strong>$${formatNum(actualIncome)}/s</strong></div>
+            </div>
+            <button class="btn-primary building-btn" onclick="buyBuilding('${key}')" ${!canBuy ? 'disabled' : ''}>
+              Buy $${formatNum(b.cost)}
+            </button>
+          </div>
+          ${b.count > 0 ? `<button class="building-upgrade" onclick="upgradeBuilding('${key}')" ${!canUpgrade ? 'disabled' : ''}>
+            ⬆️ Level ${b.level} → ${b.level + 1} (${upgradeCost} Gems)
+          </button>` : ''}
+        `;
+        container.appendChild(div);
+      }
+    }
+
+    // Click to earn
+    function clickMoney() {
+      gameState.money += 1 * gameState.multiplier;
+      updateDisplay();
+    }
+
+    // Watch ad
+    function watchAd() {
+      gameState.gems += 1;
+      gameState.money += 50 * gameState.multiplier;
+      updateDisplay();
+    }
+
+    // Buy building
+    function buyBuilding(key) {
+      const b = gameState.buildings[key];
+      if (gameState.money >= b.cost) {
+        gameState.money -= b.cost;
+        b.count += 1;
+        b.cost = Math.floor(b.cost * 1.15);
+        gameState.perSecond = calculateTotalIncome();
+        updateDisplay();
+      }
+    }
+
+    // Upgrade building
+    function upgradeBuilding(key) {
+      const b = gameState.buildings[key];
+      const upgradeCost = b.count * 50 * (b.level + 1);
+      if (gameState.gems >= upgradeCost && b.count > 0) {
+        gameState.gems -= upgradeCost;
+        b.level += 1;
+        gameState.perSecond = calculateTotalIncome();
+        updateDisplay();
+      }
+    }
+
+    // Buy multiplier
+    function buyMultiplier() {
+      const cost = Math.floor(100 * Math.pow(1.5, gameState.multiplier - 1));
+      if (gameState.gems >= cost) {
+        gameState.gems -= cost;
+        gameState.multiplier += 1;
+        gameState.perSecond = calculateTotalIncome();
+        updateDisplay();
+      }
+    }
+
+    // Prestige reset
+    function prestigeReset() {
+      const threshold = 100000 * Math.pow(10, gameState.prestigeLevel);
+      if (gameState.money >= threshold) {
+        const gemsEarned = Math.floor(Math.sqrt(gameState.money / 10000)) + (gameState.prestigeLevel * 5);
+        gameState.gems += gemsEarned;
+        gameState.prestigeLevel += 1;
+        gameState.money = 0;
+        for (let key in gameState.buildings) {
+          gameState.buildings[key] = { count: 0, cost: gameState.buildings[key].cost / Math.pow(1.15, gameState.buildings[key].count || 0), income: gameState.buildings[key].income, name: gameState.buildings[key].name, level: 0 };
+        }
+        gameState.perSecond = 0;
+        updateDisplay();
+      }
+    }
+
+    // Reset building costs after prestige
+    function resetBuildingCosts() {
+      gameState.buildings = {
+        worker: { count: 0, cost: 10, income: 0.1, name: 'Worker', level: 0 },
+        shop: { count: 0, cost: 100, income: 1, name: 'Shop', level: 0 },
+        factory: { count: 0, cost: 1000, income: 10, name: 'Factory', level: 0 },
+        office: { count: 0, cost: 10000, income: 100, name: 'Office', level: 0 },
+        corporation: { count: 0, cost: 100000, income: 1000, name: 'Corporation', level: 0 },
+        empire: { count: 0, cost: 1000000, income: 10000, name: 'Empire', level: 0 }
+      };
+    }
+
+    // Save game
+    function saveGame() {
+      localStorage.setItem('passiveIncomeGame', JSON.stringify({
+        ...gameState,
+        lastSaveTime: Date.now()
+      }));
+    }
+
+    // Load game
+    function loadGame() {
+      const saved = localStorage.getItem('passiveIncomeGame');
+      if (saved) {
+        try {
+          const data = JSON.parse(saved);
+          gameState = data;
+          
+          // Calculate offline progress
+          const timePassed = (Date.now() - data.lastSaveTime) / 1000;
+          const totalIncome = calculateTotalIncome();
+          gameState.money += totalIncome * timePassed;
+        } catch (e) {
+          console.log('No saved game found');
+        }
+      }
+      gameState.perSecond = calculateTotalIncome();
+      updateDisplay();
+    }
+
+    // Game loop
+    function gameLoop() {
+      gameState.perSecond = calculateTotalIncome();
+      gameState.money += gameState.perSecond;
+      updateDisplay();
+    }
+
+    // Start game
+    loadGame();
+    updateDisplay();
+    setInterval(gameLoop, 1000);
+    setInterval(saveGame, 5000);
+  </script>
+</body>
+</html>
